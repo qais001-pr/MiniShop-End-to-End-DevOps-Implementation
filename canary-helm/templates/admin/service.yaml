@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: admin-service
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: admin-service
+spec:
+  type: {{ .Values.admin.service.type }}
+
+  selector:
+    app: admin-panel
+
+  ports:
+    - port: {{ .Values.admin.service.port.number }}
+      targetPort: {{ .Values.admin.service.port.targetNumber }}

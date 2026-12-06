@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: userservice
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: userservice
+spec:
+  type: {{ .Values.userservice.service.type }}
+  selector:
+    app: user-server
+  ports:
+  - port: {{ .Values.userservice.service.ports.number }}
+    targetPort: {{ .Values.userservice.service.ports.target }}

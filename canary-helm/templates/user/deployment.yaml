@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-panel
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: user-panel
+spec:
+  replicas: {{ .Values.user.deployment.replicasCount }}
+  selector:
+    matchLabels:
+      app: user-panel
+  template:
+    metadata:
+      labels:
+        app: user-panel
+    spec:
+      containers:
+      - name: user-panel
+        image: "{{ .Values.user.deployment.container.image }}:{{ .Values.user.deployment.container.tag }}"
+        imagePullPolicy: {{ .Values.user.deployment.container.imagePullPolicy }}
+        resources: {{- toYaml .Values.user.deployment.resources | nindent 12 }}
+        ports:
+        - containerPort: {{ .Values.user.deployment.port.number }}
