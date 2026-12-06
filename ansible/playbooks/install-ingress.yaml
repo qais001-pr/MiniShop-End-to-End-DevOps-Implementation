@@ -1,0 +1,59 @@
+---
+- name: Install NGINX Ingress Controller
+  hosts: localhost
+  connection: local
+
+  vars:
+    ingress_namespace: nginx-ingress-demo
+    ingress_release: nginx-ingress
+    nginx_chart: oci://ghcr.io/nginx/charts/nginx-ingress
+    nginx_chart_version: "2.9.0"
+
+  tasks:
+
+    - name: Install NGINX Ingress Controller using Helm
+      kubernetes.core.helm:
+        name: "{{ ingress_release }}"
+        chart_ref: "{{ nginx_chart }}"
+        chart_version: "{{ nginx_chart_version }}"
+        release_namespace: "{{ ingress_namespace }}"
+        create_namespace: true
+        release_state: present
+        wait: true
+        values:
+          controller:
+            ingressClass:
+              name: demo-nginx
+              create: true
+            service:
+              type: LoadBalancer
+
+    - name: Get NGINX Ingress Pods
+      ansible.builtin.command:
+        argv:
+          - kubectl
+          - get
+          - pods
+          - -n
+          - "{{ ingress_namespace }}"
+      register: nginx_pods
+      changed_when: false
+
+    - name: Display NGINX Pods
+      ansible.builtin.debug:
+        var: nginx_pods.stdout_lines
+
+    - name: Get NGINX Ingress Service
+      ansible.builtin.command:
+        argv:
+          - kubectl
+          - get
+          - svc
+          - -n
+          - "{{ ingress_namespace }}"
+      register: nginx_service
+      changed_when: false
+
+    - name: Display NGINX Service
+      ansible.builtin.debug:
+        var: nginx_service.stdout_lines

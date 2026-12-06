@@ -1,0 +1,36 @@
+---
+- name: Configure EKS access
+  hosts: localhost
+  connection: local
+
+  vars:
+    aws_region: ap-south-1
+    eks_cluster_name: minishop
+
+  tasks:
+
+    - name: Update kubeconfig
+      ansible.builtin.command:
+        argv:
+          - aws
+          - eks
+          - update-kubeconfig
+          - --region
+          - "{{ aws_region }}"
+          - --name
+          - "{{ eks_cluster_name }}"
+      register: kubeconfig_output
+      changed_when: "'Updated' in kubeconfig_output.stdout"
+
+    - name: Display kubeconfig result
+      ansible.builtin.debug:
+        var: kubeconfig_output.stdout
+
+    - name: Verify Kubernetes connectivity
+      ansible.builtin.command: kubectl cluster-info
+      register: cluster_info
+      changed_when: false
+
+    - name: Display cluster information
+      ansible.builtin.debug:
+        var: cluster_info.stdout

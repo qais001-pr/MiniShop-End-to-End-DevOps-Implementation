@@ -1,0 +1,7 @@
+ansible
+kubernetes
+PyYAML
+jsonpatch
+ansible-core
+cryptography
+paramiko
