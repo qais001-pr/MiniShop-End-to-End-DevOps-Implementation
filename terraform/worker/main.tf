@@ -9,16 +9,8 @@ resource "aws_eks_node_group" "minishop-node-group" {
   subnet_ids = data.aws_subnets.private-subnet.ids
 
   capacity_type = "ON_DEMAND"
-
-  # Launch Template Configuration
-  launch_template {
-
-    id = aws_launch_template.minishop-launch-template.id
-
-    version = tostring(
-      aws_launch_template.minishop-launch-template.latest_version
-    )
-  }
+  instance_types = [ "c7i-flex.large" ]
+  disk_size = 20
 
   # Node Scaling
   scaling_config {

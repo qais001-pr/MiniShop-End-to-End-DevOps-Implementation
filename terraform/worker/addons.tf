@@ -21,13 +21,6 @@ resource "aws_eks_addon" "kube-proxy-addons" {
   resolve_conflicts_on_update = "PRESERVE"
 }
 
-resource "aws_eks_addon" "ebs-csi-addons" {
-  cluster_name                = data.aws_eks_cluster.minishop-cluster.name
-  addon_name                  = "aws-ebs-csi-driver"
-  addon_version               = data.aws_eks_addon_version.ebs-csi.version
-  resolve_conflicts_on_update = "PRESERVE"
-}
-
 resource "aws_eks_addon" "pod-identity-addons" {
   cluster_name                = data.aws_eks_cluster.minishop-cluster.name
   addon_name                  = "eks-pod-identity-agent"

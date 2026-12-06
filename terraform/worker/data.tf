@@ -43,11 +43,7 @@ data "aws_eks_addon_version" "kube-proxy" {
   most_recent        = true
 }
 
-data "aws_eks_addon_version" "ebs-csi" {
-  addon_name         = "aws-ebs-csi-driver"
-  kubernetes_version = data.aws_eks_cluster.minishop-cluster.version
-  most_recent        = true
-}
+
 
 data "aws_eks_addon_version" "pod-identity" {
   addon_name         = "eks-pod-identity-agent"
