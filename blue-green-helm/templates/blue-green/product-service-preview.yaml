@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: productservice-green
+  namespace: {{ .Values.namespace }}
+
+spec:
+  selector:
+    app: product-server
+    version: green
+
+  ports:
+    - port: {{ .Values.productservice.service.ports.number }}
+      targetPort: {{ .Values.productservice.service.ports.targetPort }}

@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+
+kind: Deployment
+metadata:
+  name: product-server-green
+  namespace: {{ .Values.namespace }}
+
+spec:
+  replicas: {{ .Values.productservice.deployment.replicasCount }}
+  selector:
+    matchLabels:
+      app: product-server
+      version: green
+  
+  template:
+    metadata:
+      labels:
+        app: product-server
+        version: green
+    
+    spec:    
+      containers:
+      - name: product-server
+        image: "{{ .Values.productservice.deployment.container.image }}:{{ .Values.productservice.deployment.container.tag.green }}"
+        readinessProbe:
+          periodSeconds: {{ .Values.productservice.deployment.probe.periodSeconds }}
+          initialDelaySeconds: {{ .Values.productservice.deployment.probe.initialDelaySeconds }}
+          timeoutSeconds: {{ .Values.productservice.deployment.probe.timeoutSeconds }}
+          failureThreshold: {{ .Values.productservice.deployment.probe.failureThreshold }}
+          httpGet:
+            path: /health
+            port: {{ .Values.productservice.deployment.ports.number }}
+        imagePullPolicy: {{ .Values.productservice.deployment.container.imagePullPolicy }}
+        envFrom:
+          - secretRef:
+              name: product-server-secret
+          - configMapRef:
+              name: product-server-configmap
+        
+        resources: {{- toYaml .Values.productservice.deployment.resources | nindent 12}}
+        
+        ports:
+        - containerPort: {{ .Values.productservice.deployment.ports.number }}

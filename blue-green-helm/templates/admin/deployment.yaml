@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: admin-panel
+  namespace: {{ .Values.namespace }}
+
+spec:
+  replicas: {{ .Values.admin.deployment.replicasCount }}
+
+  selector:
+    matchLabels:
+      app: admin-panel
+
+  template:
+    metadata:
+      labels:
+        app: admin-panel
+
+    spec:
+      containers:
+        - name: admin-panel
+          image: "{{ .Values.admin.deployment.container.image }}:{{ .Values.admin.deployment.container.tag }}"
+          imagePullPolicy: {{ .Values.admin.deployment.container.imagePullPolicy }}
+
+          ports:
+            - containerPort: {{ .Values.admin.deployment.container.port.number }}
+
+          resources: {{- toYaml .Values.admin.deployment.resources | nindent 12 }}

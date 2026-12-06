@@ -1,0 +1,18 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: productservice-virtualservice
+spec:
+  hosts:
+    - "productservice.{{ .Values.namespace }}.svc.cluster.local"
+  http:
+    - route:
+        - destination:
+            host: "productservice.{{ .Values.namespace }}.svc.cluster.local"
+            subset: blue
+          weight: {{ .Values.productservice.traffic.blue }}
+
+        - destination:
+            host: "productservice.{{ .Values.namespace }}.svc.cluster.local"
+            subset: green
+          weight: {{ .Values.productservice.traffic.green }}

@@ -1,0 +1,156 @@
+namespace: test
+
+admin:
+  deployment:
+    replicasCount: 1
+    resources:
+      requests:
+        cpu: "400m"
+        memory: "256Mi"
+      limits:
+        cpu: "600m"
+        memory: "512Mi"
+    container:
+      image: qais001/minishop_admin
+      imagePullPolicy: Always
+      tag: latest
+      port:
+        number: "80"
+
+  service:
+    type: ClusterIP
+    port:
+      number: "80" 
+      targetNumber: "80"
+userservice:
+  deployment:
+    replicasCount: 1
+    probe:
+      path: "/health"
+      periodSeconds: 5
+      initialDelaySeconds: 10
+      timeoutSeconds: 2
+      failureThreshold: 3
+    container:
+      image: qais001/minishop_user_service
+      tag: v3
+      imagePullPolicy: Always
+      port:
+        number: "3001"
+    resources:
+      requests:
+        cpu: "400m"
+        memory: "256Mi"
+      limits:
+        cpu: "600m"
+        memory: "512Mi"
+  configMap:
+    data:
+      PORT: "3001"
+  hpa:
+    min: "1"
+    max: "2"
+    resource:
+      cpu:
+        utilization: 50
+      memory:
+        utilization: 70
+  secret:
+    stringData: 
+      MONGO_URI: ""
+      JWT_SECRET: ""
+      JWT_EXPIRES_IN: ""
+  service:
+    type: ClusterIP
+    ports:
+      number: 3001
+      target: 3001
+
+user:
+ deployment:
+  replicasCount: 1
+  container:
+    image: qais001/minishop_user
+    tag: latest
+    imagePullPolicy: Always
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "256Mi"
+    limits:
+      cpu: "700m"
+      memory: "512Mi"
+  port:
+    number: 80
+ service:
+  type: ClusterIP
+  ports:
+    number: 80
+    targetPort: 80
+
+
+productservice:
+  traffic:
+    blue: 0
+    green: 100
+  configMap:
+    data:
+      PORT: "3002"
+  deployment:
+    replicasCount: 1
+    probe:
+      path: "/health"
+      periodSeconds: 5
+      initialDelaySeconds: 10
+      timeoutSeconds: 2
+      failureThreshold: 3
+    container: 
+      image: qais001/minishop_product_service
+      tag:
+        blue: v6
+        green: v6
+      imagePullPolicy: Always
+    resources:
+      requests:
+        cpu: "400m"
+        memory: "256Mi"
+      limits:
+        cpu: "600m"
+        memory: "512Mi"
+    ports:
+      number: 3002
+  hpa:
+    min: 1
+    max: 2
+    resource:
+      cpu:
+       utilization: 50
+      memory:
+       utilization: 70
+
+  secret:
+    stringData:
+      MONGO_URI: ""
+      CLOUDINARY_CLOUD_NAME: ""
+      CLOUDINARY_API_KEY: ""
+      CLOUDINARY_API_SECRET: ""
+
+  service:
+    type: ClusterIP
+    ports:
+      number: 3002
+      targetPort: 3002
+
+
+
+ingress:
+  enabled: true
+  className: nginx
+
+  routes:
+    userpanel:
+      path: "/"
+      port: 80
+    adminpanel:
+      path: "/admin"
+      port: 80
