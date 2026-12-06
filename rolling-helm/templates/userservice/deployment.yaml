@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-server
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: user-server
+spec:
+  replicas: {{ .Values.userservice.deployment.replicasCount }}
+  selector:
+    matchLabels:
+      app: user-server
+  template:
+    metadata:
+      labels:
+        app: user-server
+    spec:
+      containers:
+      - name: user-server
+        image: "{{ .Values.userservice.deployment.container.image }}:{{ .Values.userservice.deployment.container.tag }}"
+        readinessProbe:
+          periodSeconds: {{ .Values.userservice.deployment.probe.periodSeconds }}
+          initialDelaySeconds: {{ .Values.userservice.deployment.probe.initialDelaySeconds }}
+          timeoutSeconds: {{ .Values.userservice.deployment.probe.timeoutSeconds }}
+          failureThreshold: {{ .Values.userservice.deployment.probe.failureThreshold }}
+          httpGet:
+            path: {{ .Values.userservice.deployment.probe.path }}
+            port: {{ .Values.userservice.deployment.container.port.number }}
+        imagePullPolicy: {{ .Values.userservice.deployment.container.imagePullPolicy }}
+        resources:
+          {{- toYaml .Values.userservice.deployment.resources | nindent 12 }}
+        
+        envFrom:
+          - secretRef:
+              name: user-server-secret
+          - configMapRef:
+              name: user-server-configmap
+              
+        ports:
+        - containerPort: {{ .Values.userservice.deployment.container.port.number }}
