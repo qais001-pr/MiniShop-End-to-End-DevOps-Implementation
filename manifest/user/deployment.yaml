@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-panel
+  namespace: test
+  labels:
+    app: user-panel
+spec:
+  selector:
+    matchLabels:
+      app: user-panel
+  template:
+    metadata:
+      labels:
+        app: user-panel
+    spec:
+      containers:
+      - name: user-panel
+        image: qais001/minishop_user:latest
+        imagePullPolicy: Always
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "256Mi"
+          limits:
+            cpu: "700m"
+            memory: "512Mi"
+        ports:
+        - containerPort: 80

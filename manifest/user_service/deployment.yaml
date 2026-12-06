@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-server
+  namespace: test
+  labels:
+    app: user-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-server
+  template:
+    metadata:
+      labels:
+        app: user-server
+    spec:
+      
+      containers:
+      - name: user-server
+        image: qais001/minishop_user_service:latest
+        readinessProbe:
+          periodSeconds: 5
+          httpGet:
+            path: /health
+            port: 3001
+        imagePullPolicy: Always
+        resources:
+          requests:
+            cpu: "400m"
+            memory: "256Mi"
+          limits:
+            cpu: "600m"
+            memory: "512Mi"
+        
+        envFrom:
+          - secretRef:
+              name: user-server-secret
+          - configMapRef:
+              name: user-server-configmap
+              
+        ports:
+        - containerPort: 3001

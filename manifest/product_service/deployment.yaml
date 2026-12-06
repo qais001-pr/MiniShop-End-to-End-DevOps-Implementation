@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+
+kind: Deployment
+metadata:
+  namespace: test
+  name: product-server
+
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: product-server
+  
+  template:
+    metadata:
+      labels:
+        app: product-server
+    
+    spec:    
+      containers:
+      - name: product-server
+        image: qais001/minishop_product_service:v1
+        readinessProbe:
+          periodSeconds: 5
+          httpGet:
+            path: /health
+            port: 3002
+        imagePullPolicy: Always
+        envFrom:
+          - secretRef:
+              name: product-server-secret
+          - configMapRef:
+              name: product-server-configmap
+        
+        resources:
+          requests:
+            cpu: "400m"
+            memory: "256Mi"
+          limits:
+            cpu: "600m"
+            memory: "512Mi"
+        
+        ports:
+        - containerPort: 3002

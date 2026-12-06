@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-admin-panel-egress-product
+  namespace: test
+spec:
+  podSelector:
+    matchLabels:
+      app: admin-panel
+
+  policyTypes:
+    - Egress
+
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: product-server
+      ports:
+        - protocol: TCP
+          port: 3002
