@@ -1,0 +1,5 @@
+region = "ap-south-1"
+eks-cluster-name = "minishop-eks-cluster"
+eks-cluster-role = "minishop-eks-cluster-role"
+eks-node-group-name = "minishop-eks-cluster-node-group"
+eks-node-role = "minishop-eks-node-role"

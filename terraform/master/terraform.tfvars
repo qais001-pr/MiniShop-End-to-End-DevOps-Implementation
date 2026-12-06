@@ -1,0 +1,6 @@
+eks-name         = "minishop-eks-cluster"
+eks-version      = "1.37"
+region           = "ap-south-1"
+eks-cluster-role = "minishop-eks-cluster-role"
+eks-node-role    = "minishop-eks-node-role"
+eks_admin_principal_arn = "arn:aws:iam::052904446508:root"
